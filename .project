@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
-	<name>FRM-Proxy-ViaProxy-main</name>
-	<comment>Project ViaProxy-main created by Buildship.</comment>
+	<name>FRM-Proxy</name>
+	<comment>Project FRM-Proxy created by Buildship.</comment>
 	<projects>
 	</projects>
 	<buildSpec>
