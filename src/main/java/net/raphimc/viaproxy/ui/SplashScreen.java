@@ -14,7 +14,9 @@ public class SplashScreen extends JFrame {
         setTitle("FRM Proxy v" + net.raphimc.viaproxy.ViaProxy.VERSION);
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setSize(620,460); setLocationRelativeTo(null);
-        setUndecorated(false);
+        setUndecorated(true);
+        setBackground(new Color(0,0,0,0));
+        getRootPane().setBorder(BorderFactory.createLineBorder(new Color(60,60,60),1));
         fluidPanel=new FluidPanel(latch, progressPanel);
         JPanel c=new JPanel(new BorderLayout()); c.setBackground(new Color(48,48,48));
         c.add(fluidPanel, BorderLayout.CENTER); c.add(progressPanel, BorderLayout.SOUTH);
