@@ -1,6 +1,6 @@
 # FRM Proxy — 1.1.3 ◆ Modern Minecraft Bridge
 
-> **Not just a fork.** FRM Proxy is a rebuilt experience on top of ViaProxy — faster handshakes, cleaner UI, real themes, and hardened 6b6t / anarchy support.
+> **Not just a fork.** FRM Proxy is a rebuilt experience on top of FRMProxy — faster handshakes, cleaner UI, real themes, and hardened 6b6t / anarchy support.
 
 > **⚠️ Bedrock support has been CANCELLED.** We won't be pushing out any Bedrock updates any time soon. ViaBedrock stays bundled for existing users, but expect no further work on it.
 

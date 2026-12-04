@@ -4,8 +4,8 @@ base_path: "../"
 preserve_hierarchy: true
 files: [
   {
-    source: "/src/main/resources/assets/viaproxy/language/en_US.properties",
-    translation: "/src/main/resources/assets/viaproxy/language/%locale_with_underscore%.properties",
+    source: "/src/main/resources/assets/frmproxy/language/en_US.properties",
+    translation: "/src/main/resources/assets/frmproxy/language/%locale_with_underscore%.properties",
     escape_quotes: 0,
     escape_special_characters: 0
   }

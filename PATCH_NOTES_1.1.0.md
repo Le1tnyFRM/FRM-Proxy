@@ -19,6 +19,6 @@
 - Update checker now hits `Le1tnyFRM/FRM-Proxy` and opens `.../releases/new`
 
 ### Note
-Stay GPL-3.0 (upstream requirement). Credit ViaProxy authors.
+Stay GPL-3.0 (upstream requirement). Credit FRMProxy authors.
 
 **Build:** `gradlew.bat build` → `build/libs/FRM-Proxy-1.1.0.jar`
