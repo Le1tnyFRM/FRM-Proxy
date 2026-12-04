@@ -95,23 +95,104 @@ public class ViaProxyWindow extends JFrame {
         this.contentPane.setFont(this.contentPane.getFont().deriveFont(Font.BOLD, 12f));
         this.contentPane.setBackground(new Color(48,48,48));
         this.contentPane.setOpaque(true);
-        JPanel trailing=new JPanel(new FlowLayout(FlowLayout.RIGHT,0,0)); trailing.setBackground(new Color(48,48,48)); trailing.setOpaque(true);
-        JButton min=new JButton("—"); min.setFocusPainted(false); min.setBorderPainted(false); min.setContentAreaFilled(false); min.setForeground(Color.WHITE); min.setFont(min.getFont().deriveFont(Font.BOLD,12f)); min.setPreferredSize(new Dimension(36,34));
-        min.addMouseListener(new java.awt.event.MouseAdapter(){ public void mouseEntered(java.awt.event.MouseEvent e){ min.setBackground(new Color(70,70,70)); min.setContentAreaFilled(true);} public void mouseExited(java.awt.event.MouseEvent e){ min.setContentAreaFilled(false);} });
-        min.addActionListener(e-> setState(JFrame.ICONIFIED));
-        JButton max=new JButton("□"); max.setFocusPainted(false); max.setBorderPainted(false); max.setContentAreaFilled(false); max.setForeground(Color.WHITE); max.setFont(max.getFont().deriveFont(Font.BOLD,12f)); max.setPreferredSize(new Dimension(36,34));
-        max.addMouseListener(new java.awt.event.MouseAdapter(){ public void mouseEntered(java.awt.event.MouseEvent e){ max.setBackground(new Color(70,70,70)); max.setContentAreaFilled(true);} public void mouseExited(java.awt.event.MouseEvent e){ max.setContentAreaFilled(false);} });
-        max.addActionListener(e->{ if((getExtendedState() & JFrame.MAXIMIZED_BOTH)==0) setExtendedState(JFrame.MAXIMIZED_BOTH); else setExtendedState(JFrame.NORMAL); });
-        JButton close=new JButton("X"); close.setFocusPainted(false); close.setBorderPainted(false); close.setContentAreaFilled(false); close.setForeground(Color.WHITE); close.setFont(close.getFont().deriveFont(Font.BOLD,12f)); close.setPreferredSize(new Dimension(36,34));
-        close.addMouseListener(new java.awt.event.MouseAdapter(){ public void mouseEntered(java.awt.event.MouseEvent e){ close.setBackground(new Color(220,50,50)); close.setContentAreaFilled(true);} public void mouseExited(java.awt.event.MouseEvent e){ close.setContentAreaFilled(false);} });
-        close.addActionListener(e-> dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)));
-        trailing.add(min); trailing.add(max); trailing.add(close);
+        JPanel trailing = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        trailing.setOpaque(false);
+        JButton min = createTitleBarButton(0, e -> setState(JFrame.ICONIFIED));
+        JButton max = createTitleBarButton(1, e -> {
+            if ((getExtendedState() & JFrame.MAXIMIZED_BOTH) == 0) setExtendedState(JFrame.MAXIMIZED_BOTH);
+            else setExtendedState(JFrame.NORMAL);
+        });
+        JButton close = createTitleBarButton(2, e -> dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)));
+        trailing.add(min);
+        trailing.add(max);
+        trailing.add(close);
         this.contentPane.putClientProperty("JTabbedPane.trailingComponent", trailing);
         this.setContentPane(this.contentPane);
-        this.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(60,60,60),1));
-        final Point[] drag=new Point[1];
-        this.contentPane.addMouseListener(new java.awt.event.MouseAdapter(){ public void mousePressed(java.awt.event.MouseEvent e){ if(e.getY()<34) drag[0]=e.getPoint(); }});
-        this.contentPane.addMouseMotionListener(new java.awt.event.MouseMotionAdapter(){ public void mouseDragged(java.awt.event.MouseEvent e){ if(drag[0]!=null){ Point p=e.getLocationOnScreen(); setLocation(p.x - drag[0].x, p.y - drag[0].y); }}});
+        this.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(60, 60, 60), 1));
+        installWindowDragSupport();
+    }
+
+    private JButton createTitleBarButton(final int type, final java.awt.event.ActionListener action) {
+        final JButton btn = new JButton() {
+            private boolean hovered = false;
+            {
+                addMouseListener(new java.awt.event.MouseAdapter() {
+                    @Override public void mouseEntered(java.awt.event.MouseEvent e) { hovered = true; repaint(); }
+                    @Override public void mouseExited(java.awt.event.MouseEvent e) { hovered = false; repaint(); }
+                });
+            }
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth(), h = getHeight();
+                if (hovered) {
+                    g2.setColor(type == 2 ? new Color(232, 17, 35) : new Color(255, 255, 255, 28));
+                    g2.fillRoundRect(2, 3, w - 4, h - 6, 8, 8);
+                }
+                g2.setColor(hovered ? Color.WHITE : new Color(210, 210, 210));
+                int cx = w / 2, cy = h / 2;
+                if (type == 0) {
+                    g2.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    g2.drawLine(cx - 5, cy + 1, cx + 5, cy + 1);
+                } else if (type == 1) {
+                    g2.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_MITER));
+                    if ((getExtendedState() & JFrame.MAXIMIZED_BOTH) != 0) {
+                        g2.drawRect(cx - 3, cy - 5, 7, 7);
+                        g2.drawLine(cx - 5, cy - 3, cx - 5, cy + 4);
+                        g2.drawLine(cx - 5, cy + 4, cx + 2, cy + 4);
+                    } else {
+                        g2.drawRect(cx - 4, cy - 4, 8, 8);
+                    }
+                } else {
+                    g2.setStroke(new BasicStroke(1.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    g2.drawLine(cx - 4, cy - 4, cx + 4, cy + 4);
+                    g2.drawLine(cx + 4, cy - 4, cx - 4, cy + 4);
+                }
+                g2.dispose();
+            }
+        };
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(false);
+        btn.setBorder(BorderFactory.createEmptyBorder());
+        btn.setPreferredSize(new Dimension(40, 34));
+        btn.addActionListener(action);
+        return btn;
+    }
+
+    private void installWindowDragSupport() {
+        final Point[] dragStartScreen = new Point[1];
+        final Point[] windowStart = new Point[1];
+        Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
+            if (!(event instanceof java.awt.event.MouseEvent me)) return;
+            Component comp = me.getComponent();
+            if (comp == null || SwingUtilities.getWindowAncestor(comp) != ViaProxyWindow.this) return;
+            int id = me.getID();
+            if (id == java.awt.event.MouseEvent.MOUSE_PRESSED && SwingUtilities.isLeftMouseButton(me)) {
+                if (comp instanceof AbstractButton) return;
+                Point rootPt = SwingUtilities.convertPoint(comp, me.getPoint(), getRootPane());
+                if (rootPt.y >= 0 && rootPt.y <= 34) {
+                    dragStartScreen[0] = me.getLocationOnScreen();
+                    windowStart[0] = getLocation();
+                }
+            } else if (id == java.awt.event.MouseEvent.MOUSE_DRAGGED) {
+                if (dragStartScreen[0] != null && windowStart[0] != null) {
+                    if ((getExtendedState() & JFrame.MAXIMIZED_BOTH) != 0) {
+                        setExtendedState(JFrame.NORMAL);
+                        windowStart[0] = getLocation();
+                        dragStartScreen[0] = me.getLocationOnScreen();
+                        return;
+                    }
+                    Point now = me.getLocationOnScreen();
+                    setLocation(windowStart[0].x + (now.x - dragStartScreen[0].x), windowStart[0].y + (now.y - dragStartScreen[0].y));
+                }
+            } else if (id == java.awt.event.MouseEvent.MOUSE_RELEASED) {
+                dragStartScreen[0] = null;
+                windowStart[0] = null;
+            }
+        }, AWTEvent.MOUSE_EVENT_MASK | AWTEvent.MOUSE_MOTION_EVENT_MASK);
     }
     private void initTabs() {
         RStream.of(this).fields().filter(field -> UITab.class.isAssignableFrom(field.type())).forEach(field -> {
