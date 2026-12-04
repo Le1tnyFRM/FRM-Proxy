@@ -80,7 +80,7 @@ public class FRMProxyWindow extends JFrame {
     private void initWindow() {
         this.setTitle("FRM Proxy v" + FRMProxy.VERSION);
         this.setUndecorated(true);
-        this.setBackground(new Color(0,0,0,0));
+        this.setBackground(new Color(48, 48, 48));
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {
@@ -97,12 +97,16 @@ public class FRMProxyWindow extends JFrame {
         this.contentPane.setOpaque(true);
         JPanel trailing = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         trailing.setOpaque(false);
-        JButton min = createTitleBarButton(0, e -> setState(JFrame.ICONIFIED));
+        JButton min = createTitleBarButton(0, e -> getHostFrame().setState(JFrame.ICONIFIED));
         JButton max = createTitleBarButton(1, e -> {
-            if ((getExtendedState() & JFrame.MAXIMIZED_BOTH) == 0) setExtendedState(JFrame.MAXIMIZED_BOTH);
-            else setExtendedState(JFrame.NORMAL);
+            JFrame host = getHostFrame();
+            if ((host.getExtendedState() & JFrame.MAXIMIZED_BOTH) == 0) host.setExtendedState(JFrame.MAXIMIZED_BOTH);
+            else host.setExtendedState(JFrame.NORMAL);
         });
-        JButton close = createTitleBarButton(2, e -> dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)));
+        JButton close = createTitleBarButton(2, e -> {
+            JFrame host = getHostFrame();
+            host.dispatchEvent(new WindowEvent(host, WindowEvent.WINDOW_CLOSING));
+        });
         trailing.add(min);
         trailing.add(max);
         trailing.add(close);
@@ -110,6 +114,11 @@ public class FRMProxyWindow extends JFrame {
         this.setContentPane(this.contentPane);
         this.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(60, 60, 60), 1));
         installWindowDragSupport();
+    }
+
+    private JFrame getHostFrame() {
+        Window w = SwingUtilities.getWindowAncestor(this.contentPane);
+        return (w instanceof JFrame jf) ? jf : this;
     }
 
     private JButton createTitleBarButton(final int type, final java.awt.event.ActionListener action) {
@@ -137,7 +146,7 @@ public class FRMProxyWindow extends JFrame {
                     g2.drawLine(cx - 5, cy + 1, cx + 5, cy + 1);
                 } else if (type == 1) {
                     g2.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_SQUARE, BasicStroke.JOIN_MITER));
-                    if ((getExtendedState() & JFrame.MAXIMIZED_BOTH) != 0) {
+                    if ((getHostFrame().getExtendedState() & JFrame.MAXIMIZED_BOTH) != 0) {
                         g2.drawRect(cx - 3, cy - 5, 7, 7);
                         g2.drawLine(cx - 5, cy - 3, cx - 5, cy + 4);
                         g2.drawLine(cx - 5, cy + 4, cx + 2, cy + 4);
@@ -168,25 +177,26 @@ public class FRMProxyWindow extends JFrame {
         Toolkit.getDefaultToolkit().addAWTEventListener(event -> {
             if (!(event instanceof java.awt.event.MouseEvent me)) return;
             Component comp = me.getComponent();
-            if (comp == null || SwingUtilities.getWindowAncestor(comp) != FRMProxyWindow.this) return;
+            Window host = SwingUtilities.getWindowAncestor(this.contentPane);
+            if (comp == null || host == null || SwingUtilities.getWindowAncestor(comp) != host) return;
             int id = me.getID();
             if (id == java.awt.event.MouseEvent.MOUSE_PRESSED && SwingUtilities.isLeftMouseButton(me)) {
                 if (comp instanceof AbstractButton) return;
-                Point rootPt = SwingUtilities.convertPoint(comp, me.getPoint(), getRootPane());
-                if (rootPt.y >= 0 && rootPt.y <= 34) {
+                Point pt = SwingUtilities.convertPoint(comp, me.getPoint(), host);
+                if (pt.y >= 0 && pt.y <= 34) {
                     dragStartScreen[0] = me.getLocationOnScreen();
-                    windowStart[0] = getLocation();
+                    windowStart[0] = host.getLocation();
                 }
             } else if (id == java.awt.event.MouseEvent.MOUSE_DRAGGED) {
                 if (dragStartScreen[0] != null && windowStart[0] != null) {
-                    if ((getExtendedState() & JFrame.MAXIMIZED_BOTH) != 0) {
-                        setExtendedState(JFrame.NORMAL);
-                        windowStart[0] = getLocation();
+                    if (host instanceof JFrame jf && (jf.getExtendedState() & JFrame.MAXIMIZED_BOTH) != 0) {
+                        jf.setExtendedState(JFrame.NORMAL);
+                        windowStart[0] = host.getLocation();
                         dragStartScreen[0] = me.getLocationOnScreen();
                         return;
                     }
                     Point now = me.getLocationOnScreen();
-                    setLocation(windowStart[0].x + (now.x - dragStartScreen[0].x), windowStart[0].y + (now.y - dragStartScreen[0].y));
+                    host.setLocation(windowStart[0].x + (now.x - dragStartScreen[0].x), windowStart[0].y + (now.y - dragStartScreen[0].y));
                 }
             } else if (id == java.awt.event.MouseEvent.MOUSE_RELEASED) {
                 dragStartScreen[0] = null;
